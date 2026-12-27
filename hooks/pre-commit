@@ -1,0 +1,10 @@
+#!/bin/sh
+# Block commits that add secrets. Install: cp hooks/pre-commit .git/hooks/ && chmod +x .git/hooks/pre-commit
+# Scans staged diff added lines only, so existing history does not block new work.
+if git diff --cached | python3 -m secret_guardrail --diff; then
+  exit 0
+else
+  echo "Commit blocked: possible secret in staged changes (see above)." >&2
+  echo "Move it to an env var / secret manager, or allowlist a proven false positive." >&2
+  exit 1
+fi
